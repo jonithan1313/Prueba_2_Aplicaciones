@@ -4,6 +4,9 @@
     <!-- Recurso nativo 1: notificaciones locales (permiso en tiempo de ejecución, Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Conexión a internet: necesaria para consumir la API REST (HU-11) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Recurso nativo 2: cámara vía intent del sistema (no requiere permiso CAMERA, más seguro) -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
