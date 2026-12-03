@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cl.esucar.tutorvirtual.data.local.AppDatabase
+import cl.esucar.tutorvirtual.data.remote.RetrofitInstance
 import cl.esucar.tutorvirtual.data.prefs.SettingsStore
 import cl.esucar.tutorvirtual.data.repository.AuthRepository
 import cl.esucar.tutorvirtual.data.repository.ContentRepository
@@ -23,6 +24,7 @@ import cl.esucar.tutorvirtual.ui.stages.EditMilestoneViewModel
 import cl.esucar.tutorvirtual.ui.stages.GuideViewModel
 import cl.esucar.tutorvirtual.ui.stages.StageDetailViewModel
 import cl.esucar.tutorvirtual.ui.stages.StagesViewModel
+import cl.esucar.tutorvirtual.ui.stages.SyncViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,7 +37,7 @@ class AppContainer(context: Context) {
     private val db = AppDatabase.get(appContext)
     val settings = SettingsStore(appContext)
     val authRepository = AuthRepository(db.userDao(), settings)
-    val contentRepository = ContentRepository(appContext, db)
+    val contentRepository = ContentRepository(appContext, db, RetrofitInstance.api)
     val progressRepository = ProgressRepository(db.progressDao(), db.reminderDao())
     val reminderScheduler = ReminderScheduler(appContext)
 
@@ -46,6 +48,7 @@ class AppContainer(context: Context) {
         initializer { GuideViewModel(createSavedStateHandle(), contentRepository) }
         initializer { EditMilestoneViewModel(createSavedStateHandle(), contentRepository, progressRepository, settings) }
         initializer { FaqViewModel(contentRepository) }
+        initializer { SyncViewModel(contentRepository) }
         initializer { ChecklistViewModel(contentRepository, progressRepository, settings) }
         initializer {
             SettingsViewModel(contentRepository, progressRepository, settings, authRepository, reminderScheduler)

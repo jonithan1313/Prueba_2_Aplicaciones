@@ -22,7 +22,7 @@ Guía paso a paso la construcción de la tesis, centraliza pautas y FAQ, y permi
 | HU-08 | Checklist ordenado por fecha, con alerta ≤ 3 días | ✅ |
 | HU-09 | Recordatorios locales por hito (WorkManager, sin internet) | ✅ |
 | HU-10 | Pauta/rúbrica simplificada por etapa | ✅ |
-| HU-11 | Actualización de contenidos con conexión | ⏳ Pendiente (el caso no incluye servidor en el MVP; se aborda en la EFT) |
+| HU-11 | Actualización de contenidos con conexión (API REST propia `tutorvirtual-api`) | ✅ |
 | HU-12 | Interfaz accesible, alto contraste, adaptable a teléfono y tablet | ✅ |
 
 Además: registro e inicio de sesión local (contraseña con PBKDF2 + sal) para separar el avance de cada estudiante.
