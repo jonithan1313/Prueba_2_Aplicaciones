@@ -125,7 +125,7 @@ fun EditMilestoneScreen(onBack: () -> Unit, vm: EditMilestoneViewModel = appView
 
                 Text("Estado", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Column(Modifier.selectableGroup()) {
-                    DeliverableStatus.entries.forEach { option ->
+                    DeliverableStatus.entries.filter { it.studentSelectable }.forEach { option ->
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 52.dp)
                                 .selectable(selected = option == s.status, onClick = { vm.onStatus(option) }, role = Role.RadioButton)

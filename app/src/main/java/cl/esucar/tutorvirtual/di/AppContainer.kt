@@ -15,6 +15,7 @@ import cl.esucar.tutorvirtual.data.prefs.SettingsStore
 import cl.esucar.tutorvirtual.data.repository.AuthRepository
 import cl.esucar.tutorvirtual.data.repository.ContentRepository
 import cl.esucar.tutorvirtual.data.repository.ProgressRepository
+import cl.esucar.tutorvirtual.data.repository.TeacherRepository
 import cl.esucar.tutorvirtual.notifications.ReminderScheduler
 import cl.esucar.tutorvirtual.ui.auth.AuthViewModel
 import cl.esucar.tutorvirtual.ui.checklist.ChecklistViewModel
@@ -25,6 +26,14 @@ import cl.esucar.tutorvirtual.ui.stages.GuideViewModel
 import cl.esucar.tutorvirtual.ui.stages.StageDetailViewModel
 import cl.esucar.tutorvirtual.ui.stages.StagesViewModel
 import cl.esucar.tutorvirtual.ui.stages.SyncViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherFaqViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherProfileViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherReviewViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherStageEditViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherStagesViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherStepsViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherStudentDetailViewModel
+import cl.esucar.tutorvirtual.ui.teacher.TeacherStudentsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +49,7 @@ class AppContainer(context: Context) {
     val contentRepository = ContentRepository(appContext, db, RetrofitInstance.api)
     val progressRepository = ProgressRepository(db.progressDao(), db.reminderDao())
     val reminderScheduler = ReminderScheduler(appContext)
+    val teacherRepository = TeacherRepository(db, reminderScheduler)
 
     val viewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         initializer { AuthViewModel(authRepository) }
@@ -53,6 +63,15 @@ class AppContainer(context: Context) {
         initializer {
             SettingsViewModel(contentRepository, progressRepository, settings, authRepository, reminderScheduler)
         }
+        // Perfil profesor guía
+        initializer { TeacherStudentsViewModel(teacherRepository) }
+        initializer { TeacherStudentDetailViewModel(createSavedStateHandle(), teacherRepository) }
+        initializer { TeacherReviewViewModel(createSavedStateHandle(), teacherRepository) }
+        initializer { TeacherStagesViewModel(teacherRepository) }
+        initializer { TeacherStageEditViewModel(createSavedStateHandle(), teacherRepository) }
+        initializer { TeacherStepsViewModel(createSavedStateHandle(), teacherRepository) }
+        initializer { TeacherFaqViewModel(teacherRepository) }
+        initializer { TeacherProfileViewModel(authRepository) }
     }
 }
 

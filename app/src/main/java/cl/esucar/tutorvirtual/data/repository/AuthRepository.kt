@@ -4,7 +4,12 @@ import cl.esucar.tutorvirtual.data.local.UserDao
 import cl.esucar.tutorvirtual.data.local.UserEntity
 import cl.esucar.tutorvirtual.data.prefs.SettingsStore
 import cl.esucar.tutorvirtual.domain.PasswordHasher
+import cl.esucar.tutorvirtual.domain.UserRole
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 
 sealed interface AuthResult {
@@ -16,7 +21,18 @@ class AuthRepository(
     private val userDao: UserDao,
     private val settings: SettingsStore
 ) {
-    suspend fun register(name: String, email: String, password: String): AuthResult =
+    /** Usuario con sesión activa (null si no hay sesión). Incluye su rol para decidir qué pantallas mostrar. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val currentUser: Flow<UserEntity?> = settings.sessionUserId.flatMapLatest { id ->
+        if (id > 0) userDao.observeById(id) else flowOf(null)
+    }
+
+    suspend fun register(
+        name: String,
+        email: String,
+        password: String,
+        role: UserRole = UserRole.ESTUDIANTE
+    ): AuthResult =
         withContext(Dispatchers.Default) {
             val mail = email.trim().lowercase()
             if (userDao.findByEmail(mail) != null) {
@@ -26,7 +42,8 @@ class AuthRepository(
             val id = userDao.insert(
                 UserEntity(
                     name = name.trim(), email = mail,
-                    passwordHash = PasswordHasher.hash(password, salt), salt = salt
+                    passwordHash = PasswordHasher.hash(password, salt), salt = salt,
+                    role = role.name
                 )
             )
             settings.setSession(id)

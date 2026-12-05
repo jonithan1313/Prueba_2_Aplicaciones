@@ -38,6 +38,19 @@
 | 23 | 5 | A | `fix(ui): mejorar contraste de chips de estado en modo oscuro` |
 | 24 | 5 | B | `docs: completar README con integrantes, funcionalidades y pasos de ejecución` |
 
+### Commits sugeridos: perfil profesor guía
+| # | Quién | Commit |
+|---|-------|--------|
+| 25 | A | `feat(data): agregar rol de usuario, observaciones de revisión y migración Room v1→v2` |
+| 26 | B | `feat(auth): registro con tipo de cuenta y código docente; AppRoot según rol` |
+| 27 | A | `feat(teacher): TeacherRepository con revisión de hitos y CRUD de etapas, pasos y FAQ` |
+| 28 | B | `feat(teacher): panel de estudiantes y revisión para aprobar o devolver hitos` |
+| 29 | A | `feat(teacher): gestión de etapas con pauta, orden y pasos de la guía` |
+| 30 | B | `feat(teacher): administración de preguntas frecuentes y perfil` |
+| 31 | A | `fix(edit): el estudiante no puede autoaprobar y se bloquean hitos aprobados` |
+| 32 | B | `test: pruebas unitarias de validaciones del profesor` |
+| 33 | A | `docs: documentar perfil profesor guía en README` |
+
 ## Tablero Trello
 **Nombre:** `Tutor Virtual ESUCAR – DSY1105` · **Columnas:** Backlog · Sprint actual · En progreso · En revisión · Hecho  
 **Etiquetas:** `UI`, `Datos`, `Lógica`, `Recurso nativo`, `Docs`, `Bug` · Agregar a ambos integrantes y al docente.
@@ -62,6 +75,11 @@
 | Ajustes de recordatorios y permisos | HU-09 | B |
 | Pruebas manuales en teléfono y tablet | HU-12 | A y B |
 | README, capturas y entrega en AVA | — | A y B |
+| Rol de usuario, registro con código docente y navegación por rol | PR-01 | A |
+| Panel de estudiantes y detalle de avance | PR-02/03 | B |
+| Revisión: aprobar / devolver con observaciones | PR-04, PR-08 | A |
+| Gestión de etapas y pasos de la guía | PR-05/06 | B |
+| Administración de preguntas frecuentes | PR-07 | A |
 | (EFT) Actualización de contenidos con conexión | HU-11 | Backlog |
 
 Mueve cada tarjeta entre columnas a medida que avanzan y enlaza el commit/PR en sus comentarios.

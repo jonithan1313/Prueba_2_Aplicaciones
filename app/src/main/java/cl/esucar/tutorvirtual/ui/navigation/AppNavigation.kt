@@ -44,6 +44,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cl.esucar.tutorvirtual.di.LocalContainer
+import cl.esucar.tutorvirtual.domain.UserRole
 import cl.esucar.tutorvirtual.ui.auth.LoginScreen
 import cl.esucar.tutorvirtual.ui.auth.RegisterScreen
 import cl.esucar.tutorvirtual.ui.checklist.ChecklistScreen
@@ -79,15 +80,20 @@ private val topDestinations = listOf(
     TopDest(Routes.SETTINGS, "Ajustes", Icons.Filled.Settings)
 )
 
-/** Raíz: según la sesión muestra el flujo de autenticación o la app principal. */
+/** Raíz: según la sesión y el rol muestra el flujo de autenticación, la app del estudiante o la del profesor. */
 @Composable
 fun AppRoot(widthSizeClass: WindowWidthSizeClass) {
     val container = LocalContainer.current
     // -1 = cargando, 0 = sin sesión, >0 = usuario autenticado
     val session by container.settings.sessionUserId.collectAsStateWithLifecycle(initialValue = -1L)
+    val user by container.authRepository.currentUser.collectAsStateWithLifecycle(initialValue = null)
+    val current = user
     val state = when {
         session < 0L -> 0
         session == 0L -> 1
+        // Con sesión pero aún sin cargar el usuario (o con el de la sesión anterior): se espera.
+        current == null || current.id != session -> 0
+        UserRole.from(current.role) == UserRole.PROFESOR -> 3
         else -> 2
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -95,6 +101,7 @@ fun AppRoot(widthSizeClass: WindowWidthSizeClass) {
             when (s) {
                 0 -> Unit
                 1 -> AuthNavHost()
+                3 -> TeacherScaffold(widthSizeClass)
                 else -> MainScaffold(widthSizeClass)
             }
         }
