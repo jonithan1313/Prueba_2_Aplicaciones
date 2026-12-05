@@ -48,8 +48,9 @@ import cl.esucar.tutorvirtual.ui.components.EmptyState
 import cl.esucar.tutorvirtual.ui.components.StatusChip
 
 @Composable
-fun StagesScreen(onOpen: (Int) -> Unit, vm: StagesViewModel = appViewModel()) {
+fun StagesScreen(onOpen: (Int) -> Unit, vm: StagesViewModel = appViewModel(), syncVm: SyncViewModel = appViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val syncState by syncVm.state.collectAsStateWithLifecycle()
 
     Scaffold(topBar = { AppTopBar("Mi trabajo de título") }) { pad ->
         ContentWidth(Modifier.padding(pad)) {
@@ -62,6 +63,7 @@ fun StagesScreen(onOpen: (Int) -> Unit, vm: StagesViewModel = appViewModel()) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { SyncBanner(syncState, onRetry = syncVm::retry) }
                     item(span = { GridItemSpan(maxLineSpan) }) { ProgressSummary(ui.done, ui.items.size, ui.fraction) }
                     items(ui.items, key = { it.stage.id }) { item ->
                         StageCard(item, onClick = { onOpen(item.stage.id) }, modifier = Modifier.animateItem())

@@ -53,4 +53,6 @@ dependencies {
     implementation(libs.coil.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
 }

@@ -35,6 +35,15 @@ interface ContentDao {
     @Query("SELECT * FROM faqs ORDER BY category, id")
     fun observeFaqs(): Flow<List<FaqEntity>>
 
+    @Query("DELETE FROM steps")
+    suspend fun deleteSteps()
+
+    @Query("DELETE FROM stages")
+    suspend fun deleteStages()
+
+    @Query("DELETE FROM faqs")
+    suspend fun deleteFaqs()
+
     @Query("SELECT COUNT(*) FROM stages")
     suspend fun countStages(): Int
 
