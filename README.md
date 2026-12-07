@@ -27,6 +27,25 @@ Guía paso a paso la construcción de la tesis, centraliza pautas y FAQ, y permi
 
 Además: registro e inicio de sesión local (contraseña con PBKDF2 + sal) para separar el avance de cada estudiante.
 
+### Perfil profesor guía (supervisor)
+
+El caso (sección 3.1) define dos perfiles: el estudiante y el **profesor guía**, que *define la estructura, aprueba hitos y evalúa los contenidos*.
+Al registrarse se elige el tipo de cuenta; la cuenta de profesor requiere un **código docente**. Según el rol, la app abre un área distinta.
+
+| ID | Funcionalidad del profesor | Estado |
+|----|----------------------------|--------|
+| PR-01 | Registro/inicio de sesión como profesor (código docente) y navegación propia | ✅ |
+| PR-02 | Panel de estudiantes: avance de cada uno y cantidad de entregas **por revisar** | ✅ |
+| PR-03 | Detalle por estudiante: estado de cada etapa y fechas límite | ✅ |
+| PR-04 | **Aprobar** un hito o **devolverlo con observaciones** (obligatorias al devolver), viendo notas, fecha y foto de evidencia contra la pauta | ✅ |
+| PR-05 | **Definir la estructura**: crear, editar, eliminar y reordenar etapas (título, descripción, formato, fecha límite, pauta) | ✅ |
+| PR-06 | Administrar los **pasos de la guía** de cada etapa (crear, editar, eliminar, reordenar) | ✅ |
+| PR-07 | Administrar el banco de **preguntas frecuentes** (categoría, pregunta, respuesta) | ✅ |
+| PR-08 | El estudiante ve las observaciones del profesor; **"Aprobado" solo lo asigna el profesor** (el estudiante ya no puede autoaprobarse) y un hito aprobado queda bloqueado | ✅ |
+
+Detalles de diseño: al cambiar la fecha límite de una etapa se reprograman los recordatorios ya activados por los estudiantes; al eliminar una etapa
+se cancelan sus recordatorios y se borran sus fotos de evidencia. La base de datos pasó a la **versión 2** con una migración (no borra datos existentes).
+
 ## Arquitectura (MVVM)
 
 ```
@@ -40,14 +59,15 @@ app/src/main/java/cl/esucar/tutorvirtual/
 ├── di/             AppContainer (inyección manual) + fábrica de ViewModels
 ├── data/local/     Entidades Room, DAOs y AppDatabase
 ├── data/prefs/     DataStore (sesión)
-├── data/repository/ Auth, Content (siembra desde JSON), Progress
+├── data/repository/ Auth, Content (siembra desde JSON), Progress, Teacher (perfil profesor)
 ├── domain/         Validators, modelos, fechas, hash de contraseñas
 ├── notifications/  ReminderScheduler + ReminderWorker (WorkManager)
 └── ui/
     ├── theme/      Colores de alto contraste (WCAG AA), tipografía
     ├── components/ Campos con ícono y mensaje de error, chips, barra superior
     ├── navigation/ NavHost, barra inferior (teléfono) / riel lateral (tablet)
-    ├── auth/  stages/  faq/  checklist/  settings/   (pantalla + ViewModel)
+    ├── auth/  stages/  faq/  checklist/  settings/   (perfil estudiante: pantalla + ViewModel)
+    └── teacher/    Estudiantes, revisión de hitos, estructura (etapas y pasos), FAQ y perfil del profesor
 ```
 
 Contenido académico en `app/src/main/assets/content.json` (etapas, pasos, rúbricas, FAQ y fechas).
@@ -72,7 +92,7 @@ Las fechas límite son absolutas (ISO `yyyy-MM-dd`); ajústalas al calendario ac
    Usar **JDK 17** (Settings → Build Tools → Gradle → Gradle JDK).
 2. Crear un emulador (API 26+; recomendado API 34/35 con cámara virtual) o conectar un teléfono.
 3. Ejecutar la configuración `app` (▶).
-4. Crear una cuenta en la pantalla de registro e ingresar.
+4. Crear una cuenta en la pantalla de registro e ingresar (tipo **Estudiante**).
 5. Pruebas unitarias: `./gradlew test` (o clic derecho en `ValidatorsTest` → Run).
 
 > Si falta `gradlew`, ejecutar `gradle wrapper --gradle-version 8.9` o dejar que Android Studio use la versión de `gradle-wrapper.properties`.
@@ -81,9 +101,22 @@ Las fechas límite son absolutas (ISO `yyyy-MM-dd`); ajústalas al calendario ac
 a las 09:00 de cada día de anticipación configurado. Para una demo rápida, edita una fecha en `content.json`
 (borra los datos de la app o desinstala para que se vuelva a sembrar).
 
+## Cómo probar el perfil profesor
+
+1. Registra primero una cuenta de **Estudiante**, entra a una etapa → *Actualizar estado y evidencia*, márcala como **Enviado** (con notas y, si quieres, foto) y cierra sesión (*Ajustes*).
+2. En *Crear cuenta* elige **Profesor guía** e ingresa el código docente `ESUCAR-DOCENTE` (constante `UserRole.TEACHER_ACCESS_CODE`).
+3. En **Estudiantes** verás la entrega marcada como *por revisar*: ábrela y **aprueba** o **devuelve con observaciones**.
+4. En **Etapas** crea o edita una etapa (fecha, pauta, pasos de la guía); en **Preguntas** agrega una FAQ.
+5. Vuelve a entrar como estudiante: verás las observaciones, el estado *Aprobado* (bloqueado) y los cambios de estructura.
+
+> Como el MVP no usa servidor (caso, sección 3.4), estudiantes y profesor comparten la base de datos **local del mismo dispositivo**:
+> el profesor ve a los estudiantes registrados en ese teléfono. La sincronización entre dispositivos y la validación del código docente
+> en un backend quedan para la EFT, junto con HU-11.
+
 ## Seguridad y privacidad
 
 - Sin datos personales sensibles; todo se guarda localmente (`allowBackup=false`).
 - Contraseñas con PBKDF2-HMAC-SHA256 + sal aleatoria; no hay credenciales en el código.
 - Permisos solo en el momento de uso; la cámara usa el intent del sistema, por lo que la app no requiere el permiso `CAMERA`.
 - Fotos de evidencia en almacenamiento privado de la app, compartidas con la cámara solo vía `FileProvider`.
+- El código docente es una constante local pensada para la demo del MVP (no protege datos reales); en producción debe validarse en el servidor.

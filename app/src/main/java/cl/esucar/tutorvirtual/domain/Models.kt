@@ -13,6 +13,9 @@ enum class DeliverableStatus(val label: String) {
 
     val isDone: Boolean get() = this == ENVIADO || this == APROBADO
 
+    /** "Aprobado" solo lo asigna el profesor guía; el estudiante no puede elegirlo. */
+    val studentSelectable: Boolean get() = this != APROBADO
+
     companion object {
         fun from(name: String?): DeliverableStatus =
             entries.firstOrNull { it.name == name } ?: POR_INICIAR

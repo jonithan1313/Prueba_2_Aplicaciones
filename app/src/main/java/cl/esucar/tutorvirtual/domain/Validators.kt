@@ -76,4 +76,65 @@ object Validators {
 
     fun parseReminderDays(text: String): List<Int> =
         text.split(",").mapNotNull { it.trim().toIntOrNull() }.distinct().sortedDescending()
+
+    // ------------------------------------------------------------------ Perfil profesor guía
+
+    fun teacherCode(value: String): String? = when {
+        value.isBlank() -> "Ingresa el código docente."
+        !value.trim().equals(UserRole.TEACHER_ACCESS_CODE, ignoreCase = true) -> "Código docente incorrecto."
+        else -> null
+    }
+
+    private fun lengthRule(value: String, what: String, min: Int, max: Int): String? {
+        val t = value.trim()
+        return when {
+            t.isEmpty() -> "Ingresa $what."
+            t.length < min -> "Debe tener al menos $min caracteres."
+            t.length > max -> "No puede superar los $max caracteres."
+            else -> null
+        }
+    }
+
+    fun stageTitle(v: String): String? = lengthRule(v, "el título de la etapa", 5, 80)
+    fun stageDescription(v: String): String? = lengthRule(v, "la descripción", 20, 400)
+    fun stageFormat(v: String): String? = lengthRule(v, "el formato requerido", 10, 300)
+
+    /** Fecha límite en formato dd/MM/aaaa (la etapa la guarda en ISO). */
+    fun deadline(text: String): String? {
+        val t = text.trim()
+        if (t.isEmpty()) return "Indica la fecha límite."
+        val date = DateUtils.parseDisplay(t) ?: return "Formato inválido. Usa dd/MM/aaaa (ej. 15/11/2026)."
+        return if (date.year < 2024 || date.year > 2100) "Ingresa una fecha entre 2024 y 2100." else null
+    }
+
+    /** Pauta: un criterio por línea (se ignoran viñetas y líneas vacías). */
+    fun parseRubric(text: String): List<String> =
+        text.lines().map { it.trim().trimStart('•', '-', '*').trim() }.filter { it.isNotEmpty() }
+
+    fun rubric(text: String): String? {
+        val items = parseRubric(text)
+        return when {
+            items.isEmpty() -> "Agrega al menos un criterio (uno por línea)."
+            items.size > 10 -> "Máximo 10 criterios."
+            items.any { it.length > 200 } -> "Cada criterio admite hasta 200 caracteres."
+            else -> null
+        }
+    }
+
+    fun stepTitle(v: String): String? = lengthRule(v, "el título del paso", 3, 80)
+    fun stepContent(v: String): String? = lengthRule(v, "el contenido del paso", 10, 600)
+
+    fun faqCategory(v: String): String? = lengthRule(v, "la categoría", 3, 30)
+    fun faqQuestion(v: String): String? = lengthRule(v, "la pregunta", 8, 150)
+    fun faqAnswer(v: String): String? = lengthRule(v, "la respuesta", 10, 800)
+
+    /** Observaciones del profesor: opcionales al aprobar, obligatorias (mín. 10) al devolver el hito. */
+    fun feedback(value: String, returning: Boolean): String? {
+        val t = value.trim()
+        return when {
+            value.length > 500 -> "Máximo 500 caracteres."
+            returning && t.length < 10 -> "Explica qué debe corregir el estudiante (mínimo 10 caracteres)."
+            else -> null
+        }
+    }
 }

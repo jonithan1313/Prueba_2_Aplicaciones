@@ -11,7 +11,9 @@ data class UserEntity(
     val name: String,
     val email: String,
     val passwordHash: String,
-    val salt: String
+    val salt: String,
+    /** [cl.esucar.tutorvirtual.domain.UserRole].name */
+    val role: String = "ESTUDIANTE"
 )
 
 /** Etapa / hito de la tesis. [rubric] guarda los criterios separados por salto de línea. */
@@ -28,7 +30,14 @@ data class StageEntity(
 
 @Entity(
     tableName = "steps",
-    foreignKeys = [ForeignKey(StageEntity::class, ["id"], ["stageId"], onDelete = ForeignKey.CASCADE)],
+    foreignKeys = [
+        ForeignKey(
+            entity = StageEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["stageId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
     indices = [Index("stageId")]
 )
 data class StepEntity(
@@ -56,7 +65,11 @@ data class ProgressEntity(
     val notes: String = "",
     val sentDate: String = "",
     val evidencePath: String = "",
-    val updatedAt: Long = 0
+    val updatedAt: Long = 0,
+    /** Observaciones del profesor guía al revisar el hito. */
+    val feedback: String = "",
+    /** Momento de la última revisión del profesor (0 = sin revisar). */
+    val reviewedAt: Long = 0
 )
 
 /** Preferencia de recordatorio por hito. [daysBefore] ej. "3,1". */

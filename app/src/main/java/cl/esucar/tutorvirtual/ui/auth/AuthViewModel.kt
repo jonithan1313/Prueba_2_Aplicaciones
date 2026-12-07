@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.esucar.tutorvirtual.data.repository.AuthRepository
 import cl.esucar.tutorvirtual.data.repository.AuthResult
+import cl.esucar.tutorvirtual.domain.UserRole
 import cl.esucar.tutorvirtual.domain.Validators
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,9 @@ data class RegisterUiState(
     val email: String = "",
     val password: String = "",
     val confirm: String = "",
+    val role: UserRole = UserRole.ESTUDIANTE,
+    val teacherCode: String = "",
+    val codeError: String? = null,
     val nameError: String? = null,
     val emailError: String? = null,
     val passwordError: String? = null,
@@ -82,6 +86,13 @@ class AuthViewModel(private val auth: AuthRepository) : ViewModel() {
         it.copy(confirm = v, confirmError = Validators.confirmPassword(it.password, v), error = null)
     }
 
+    fun onRegRole(r: UserRole) = _register.update {
+        it.copy(role = r, codeError = if (r == UserRole.PROFESOR) Validators.teacherCode(it.teacherCode) else null, error = null)
+    }
+
+    fun onRegTeacherCode(v: String) =
+        _register.update { it.copy(teacherCode = v, codeError = Validators.teacherCode(v), error = null) }
+
     fun submitRegister() {
         val s = _register.value
         val checked = s.copy(
@@ -89,15 +100,17 @@ class AuthViewModel(private val auth: AuthRepository) : ViewModel() {
             nameError = Validators.name(s.name),
             emailError = Validators.email(s.email),
             passwordError = Validators.password(s.password),
-            confirmError = Validators.confirmPassword(s.password, s.confirm)
+            confirmError = Validators.confirmPassword(s.password, s.confirm),
+            // El código solo se exige para crear una cuenta de profesor guía.
+            codeError = if (s.role == UserRole.PROFESOR) Validators.teacherCode(s.teacherCode) else null
         )
-        if (listOf(checked.nameError, checked.emailError, checked.passwordError, checked.confirmError).any { it != null }) {
+        if (listOf(checked.nameError, checked.emailError, checked.passwordError, checked.confirmError, checked.codeError).any { it != null }) {
             _register.value = checked
             return
         }
         viewModelScope.launch {
             _register.update { checked.copy(loading = true, error = null) }
-            when (val r = auth.register(s.name, s.email, s.password)) {
+            when (val r = auth.register(s.name, s.email, s.password, s.role)) {
                 is AuthResult.Success -> Unit
                 is AuthResult.Failure -> _register.update { it.copy(loading = false, error = r.message) }
             }

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.esucar.tutorvirtual.di.appViewModel
 import cl.esucar.tutorvirtual.domain.DateUtils
+import cl.esucar.tutorvirtual.domain.DeliverableStatus
 import cl.esucar.tutorvirtual.ui.components.AppTopBar
 import cl.esucar.tutorvirtual.ui.components.ContentWidth
 import cl.esucar.tutorvirtual.ui.components.DueBadge
@@ -94,6 +96,16 @@ fun StageDetailScreen(
                         }
                     }
 
+                    val teacherFeedback = ui.progress?.feedback.orEmpty()
+                    AnimatedVisibility(
+                        visible = teacherFeedback.isNotBlank(),
+                        enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()
+                    ) {
+                        SectionCard("Observaciones de tu profesor guía", Icons.Filled.RateReview) {
+                            Text(teacherFeedback, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+
                     val progress = ui.progress
                     AnimatedVisibility(
                         visible = progress != null && (progress.notes.isNotBlank() || progress.evidencePath.isNotBlank()),
@@ -126,10 +138,18 @@ fun StageDetailScreen(
                         Spacer(Modifier.size(8.dp))
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
                     }
-                    OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                        Icon(Icons.Filled.Edit, contentDescription = null)
-                        Spacer(Modifier.size(8.dp))
-                        Text("Actualizar estado y evidencia", style = MaterialTheme.typography.titleMedium)
+                    if (ui.status == DeliverableStatus.APROBADO) {
+                        Text(
+                            "Tu profesor guía aprobó este hito, por lo que ya no se puede modificar.",
+                            style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    } else {
+                        OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                            Icon(Icons.Filled.Edit, contentDescription = null)
+                            Spacer(Modifier.size(8.dp))
+                            Text("Actualizar estado y evidencia", style = MaterialTheme.typography.titleMedium)
+                        }
                     }
                 }
             }

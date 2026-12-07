@@ -125,6 +125,8 @@ class EditMilestoneViewModel(
     private var userId: Long = 0L
     private var originalEvidence: String = ""
     private var persisted = false
+    // Fila de avance existente: se conserva para no perder las observaciones del profesor al guardar.
+    private var existing: ProgressEntity? = null
 
     private val _ui = MutableStateFlow(EditUiState())
     val ui: StateFlow<EditUiState> = _ui.asStateFlow()
@@ -134,6 +136,7 @@ class EditMilestoneViewModel(
             userId = settings.sessionUserId.first()
             val stage = content.getStage(stageId)
             val p = progress.get(userId, stageId)
+            existing = p
             originalEvidence = p?.evidencePath.orEmpty()
             _ui.value = EditUiState(
                 loaded = true,
@@ -163,6 +166,8 @@ class EditMilestoneViewModel(
     fun evidenceFileName(): String = "ev_${userId}_${stageId}_${System.currentTimeMillis()}.jpg"
 
     fun save() {
+        // Un hito aprobado por el profesor ya no puede modificarse ni reabrirse desde la cuenta del estudiante.
+        if (DeliverableStatus.from(existing?.status) == DeliverableStatus.APROBADO) return
         val s = _ui.value.copy(submitted = true).validated()
         if (!s.loaded || s.notesError != null || s.dateError != null) {
             _ui.value = s
@@ -170,9 +175,10 @@ class EditMilestoneViewModel(
         }
         viewModelScope.launch {
             _ui.value = s.copy(saving = true)
+            val base = existing ?: ProgressEntity(userId = userId, stageId = stageId)
             progress.save(
-                ProgressEntity(
-                    userId = userId, stageId = stageId, status = s.status.name,
+                base.copy(
+                    status = s.status.name,
                     notes = s.notes.trim(), sentDate = s.sentDate.trim(),
                     evidencePath = s.evidencePath, updatedAt = System.currentTimeMillis()
                 )
